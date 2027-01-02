@@ -68,6 +68,12 @@ func TestLuaVersionCompareIsTheOrderOfInstalledList(t *testing.T) {
 		{"1.0.0-rc.2", "1.0.0-rc.10", -1},
 		{"dev", "1.0.0", -1},
 		{"nightly", "dev", 0},
+		// These numbers do not fit in an int, the first one only on 32-bit.
+		{"1.0.20260101000000", "1.0.1", 1},
+		{"1.0.20260101000000000001", "1.0.1", 1},
+		{"1.0.20260101000000000001", "1.0.20260101000000000002", -1},
+		{"20260101000000000001", "1.0.0", 1},
+		{"1.0.20260101000000000001-rc1", "1.0.20260101000000000001", -1},
 		// util.CompareVersion orders these four in another way.
 		{"1.0.0-rc9", "1.0.0-rc10", -1},
 		{"4.0.0-alpha-2", "4.0.0-alpha-13", -1},
@@ -122,6 +128,7 @@ func TestPreUsePicksTheNewestVersion(t *testing.T) {
 	}{
 		{"pre-releases only", []Version{"2.0.0-rc9", "2.0.0-rc10"}, "2.0.0-rc10"},
 		{"a release and its pre-releases", []Version{"2.0.0-rc9", "2.0.0", "2.0.0-rc10"}, "2.0.0"},
+		{"a number that does not fit in an int", []Version{"2.0.20260101000000000001", "2.0.1"}, "2.0.20260101000000000001"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s := newTestSDK(t, &testPlugin{})

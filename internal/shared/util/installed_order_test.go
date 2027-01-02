@@ -39,6 +39,53 @@ func TestCompareInstalledOrdersSuffixes(t *testing.T) {
 	}
 }
 
+func TestCompareInstalledOrdersNumbersOfAnyLength(t *testing.T) {
+	// Each name comes before the ones after it. The numbers around 2^31 and 2^63
+	// are where an int ends on 32-bit and 64-bit.
+	ascending := []string{
+		"1.0.0",
+		"1.0.9",
+		"1.0.2147483647",
+		"1.0.2147483648",
+		"1.0.9223372036854775807",
+		"1.0.9223372036854775808",
+		"1.0.20260101000000000001-rc1",
+		"1.0.20260101000000000001",
+		"1.0.20260101000000000001.1",
+		"1.0.20260101000000000002",
+		"1.1.0",
+		"v20260101000000000001",
+	}
+	for i, a := range ascending {
+		for j, b := range ascending {
+			if got := CompareInstalled(a, b); got != cmp.Compare(i, j) {
+				t.Errorf("CompareInstalled(%s, %s) = %d, want %d", a, b, got, cmp.Compare(i, j))
+			}
+		}
+	}
+}
+
+func TestCompareInstalledIgnoresLeadingZeros(t *testing.T) {
+	for _, tc := range []struct {
+		a, b string
+		want int
+	}{
+		{"1.02.3", "1.2.3", 0},
+		{"1.00", "1", 0},
+		{"1.09", "1.10", -1},
+		{"1.0.00000000000000000000001", "1.0.1", 0},
+		{"1.0.00000000000000000000002", "1.0.10", -1},
+		{"1.0.00020260101000000000001", "1.0.20260101000000000001", 0},
+	} {
+		if got := CompareInstalled(tc.a, tc.b); got != tc.want {
+			t.Errorf("CompareInstalled(%s, %s) = %d, want %d", tc.a, tc.b, got, tc.want)
+		}
+		if got := CompareInstalled(tc.b, tc.a); got != -tc.want {
+			t.Errorf("CompareInstalled(%s, %s) = %d, want %d", tc.b, tc.a, got, -tc.want)
+		}
+	}
+}
+
 func TestExtendsVersion(t *testing.T) {
 	for _, tc := range []struct {
 		version, prefix string

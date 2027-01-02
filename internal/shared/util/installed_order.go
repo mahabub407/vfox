@@ -19,7 +19,6 @@ package util
 import (
 	"cmp"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -56,18 +55,15 @@ func CompareInstalled(a, b string) int {
 		return 0
 	}
 	for i := 0; i < len(na) || i < len(nb); i++ {
-		var x, y int
+		x, y := "0", "0"
 		if i < len(na) {
 			x = na[i]
 		}
 		if i < len(nb) {
 			y = nb[i]
 		}
-		if x != y {
-			if x > y {
-				return 1
-			}
-			return -1
+		if c := compareDigits(x, y); c != 0 {
+			return c
 		}
 	}
 	switch {
@@ -90,26 +86,34 @@ var suffixParts = regexp.MustCompile(`[0-9]+|[^0-9]+`)
 func compareSuffix(a, b string) int {
 	pa, pb := suffixParts.FindAllString(a, -1), suffixParts.FindAllString(b, -1)
 	for i := 0; i < len(pa) && i < len(pb); i++ {
-		x, y := pa[i], pb[i]
-		if isDigit(x[0]) && isDigit(y[0]) {
-			// Without leading zeros, the longer number is the larger one.
-			x, y = strings.TrimLeft(x, "0"), strings.TrimLeft(y, "0")
-			if c := cmp.Compare(len(x), len(y)); c != 0 {
-				return c
-			}
+		compare := strings.Compare
+		if isDigit(pa[i][0]) && isDigit(pb[i][0]) {
+			compare = compareDigits
 		}
-		if c := strings.Compare(x, y); c != 0 {
+		if c := compare(pa[i], pb[i]); c != 0 {
 			return c
 		}
 	}
 	return cmp.Compare(len(pa), len(pb))
 }
 
+// compareDigits compares two runs of digits as numbers. They can be longer than
+// an int holds, as a timestamp or a build number in a version name is.
+func compareDigits(a, b string) int {
+	// Without leading zeros, the longer number is the larger one.
+	a, b = strings.TrimLeft(a, "0"), strings.TrimLeft(b, "0")
+	if c := cmp.Compare(len(a), len(b)); c != 0 {
+		return c
+	}
+	return strings.Compare(a, b)
+}
+
 func isDigit(c byte) bool { return c >= '0' && c <= '9' }
 
-// splitVersionName splits a name such as v2.0.0-rc1 into its numbers [2 0 0]
-// and the suffix "-rc1". ok is false when the name does not start with a number.
-func splitVersionName(name string) (nums []int, suffix string, ok bool) {
+// splitVersionName splits a name such as v2.0.0-rc1 into its numbers [2 0 0],
+// as written, and the suffix "-rc1". ok is false when the name does not start
+// with a number.
+func splitVersionName(name string) (nums []string, suffix string, ok bool) {
 	if len(name) > 1 && (name[0] == 'v' || name[0] == 'V') && name[1] >= '0' && name[1] <= '9' {
 		name = name[1:]
 	}
@@ -122,11 +126,7 @@ func splitVersionName(name string) (nums []int, suffix string, ok bool) {
 		if i == 0 {
 			break
 		}
-		n, err := strconv.Atoi(rest[:i])
-		if err != nil {
-			break
-		}
-		nums = append(nums, n)
+		nums = append(nums, rest[:i])
 		rest = rest[i:]
 		if len(rest) < 2 || rest[0] != '.' || rest[1] < '0' || rest[1] > '9' {
 			break
