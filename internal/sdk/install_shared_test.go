@@ -371,7 +371,7 @@ func TestAnInstallInPostInstallMappedOntoItsOwnVersionFailsAtOnce(t *testing.T) 
 			if err := s.Install("OTP-29.1.2"); err != nil {
 				t.Fatalf("Install(OTP-29.1.2): %v", err)
 			}
-			if nested == nil || !strings.Contains(nested.Error(), "runs in the PostInstall of") {
+			if nested == nil || !strings.Contains(nested.Error(), "runs in the PostInstall or RollbackInstall of") {
 				t.Errorf("Install(29.1.2) in the PostInstall of OTP-29.1.2: %v; want the PostInstall error", nested)
 			}
 			if took >= installLockWait {

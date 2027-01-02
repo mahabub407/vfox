@@ -167,6 +167,10 @@ vfox install --yes --all
 
 :::
 
+<Badge type="tip" text=">= 1.1.2" />
+
+如果安装在执行 `PostInstall` 时或之后失败，插件可通过可选的 [`RollbackInstall`](../plugins/create/howto.md#rollbackinstall) 钩子在 vfox 删除文件前撤销安装目录外的改动。如果回滚也失败，请运行 `vfox install --reinstall <sdk>@<version>` 重新注册已恢复的版本。如果没有可恢复的安装，请再次运行相同的 `vfox install` 命令，然后卸载该版本。请重复原命令，而不要手动输入版本，这样插件才能再次收到 `.vfox.toml` 条目中的选项。
+
 ## Use
 
 设置运行时版本

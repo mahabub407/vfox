@@ -166,6 +166,10 @@ With `--all`, `--yes` still refuses to add plugins that are not added yet; run `
 
 :::
 
+<Badge type="tip" text=">= 1.1.2" />
+
+If installation fails during or after `PostInstall`, the optional [`RollbackInstall`](../plugins/create/howto.md#rollbackinstall) hook can undo external changes before vfox removes the files. If rollback also fails, run `vfox install --reinstall <sdk>@<version>` to register a restored installation again. If there was nothing to restore, run the same `vfox install` command again, then uninstall that version. Repeating the command, rather than typing the version, passes the plugin the options of the `.vfox.toml` entry again.
+
 ## Use
 
 Set the runtime version.
